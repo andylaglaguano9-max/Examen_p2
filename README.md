@@ -51,6 +51,8 @@ node tests/functional.mjs        # requiere Node 22
 docker compose up -d --remove-orphans   # vuelve a Auth0
 ```
 
+En Windows, `Get-Content -Raw tests/evidencias.ps1 | Invoke-Expression` prepara la terminal para ejecutarlas en una copia aislada (puertos 3090, 3091 y 5553) sin tocar los datos de la plataforma.
+
 El resultado queda en `docs/resultados-pruebas.json`. La colección `tests/Butaca.postman_collection.json` permite repetir las solicitudes en Postman: copie el token de acceso de un administrador en la variable `token` y el de un lector en `tokenLector`.
 
 ## Estructura
