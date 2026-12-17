@@ -17,7 +17,7 @@ Docker Desktop y una cuenta gratuita de Auth0. No hace falta instalar .NET, Node
 ## 1. Configurar Auth0
 
 1. **Applications > Create Application > Single Page Application.** En *Settings*, escriba `http://localhost:3000` en *Allowed Callback URLs*, *Allowed Logout URLs* y *Allowed Web Origins*. En *Refresh Token Rotation*, active la rotación.
-2. **Applications > APIs > Create API**, con identificador `https://streaming-api` y algoritmo RS256. En *Settings*, active *Enable RBAC*, *Add Permissions in the Access Token* y *Allow Offline Access*. En *Permissions*, cree `read:content` y `manage:content`.
+2. **Applications > APIs > Create API**, con identificador `https://streaming-api` y algoritmo RS256. En *Settings*, active *Enable RBAC*, *Add Permissions in the Access Token* y *Allow Offline Access*, y en *Application Access Policy > User-delegated Access* elija *All apps allowed*. En *Permissions*, cree `read:content` y `manage:content`.
 3. **User Management > Roles.** Cree `Lector` con `read:content` y `Administrador` con ambos permisos.
 4. **Authentication > Social.** Active Google para la aplicación.
 5. Después del primer inicio de sesión, asigne un rol a cada usuario en **User Management > Users > Roles**. El rol se aplica al volver a iniciar sesión.
