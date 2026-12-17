@@ -4,11 +4,13 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const BASE = 'http://localhost:3000/api';
 const compose = ['compose', '-f', 'docker-compose.yml', '-f', 'docker-compose.pruebas.yml'];
 const docker = (...args) => execFileSync('docker', [...compose, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sql = (query) => docker('exec', '-T', 'db', 'psql', '-U', 'streaming', '-d', 'netflixdb', '-Atc', query);
 const env = Object.fromEntries(readFileSync('.env', 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+// Los puertos se toman del entorno o de .env, igual que en docker-compose.yml.
+const port = (name, byDefault) => process.env[name] ?? env[name] ?? byDefault;
+const BASE = `http://localhost:${port('WEB_PORT', 3000)}/api`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tokens = await (await fetch('http://localhost:9000/test/tokens')).json();
 const results = [];
@@ -28,7 +30,7 @@ async function test(id, area, name, expected, run) {
   console.log(`${ok ? 'PASA ' : 'FALLA'} ${id.padEnd(5)} ${name} | esperado: ${expected} | obtenido: ${actual}`);
 }
 const loki = async (query) => {
-  const url = `http://localhost:3001/api/datasources/proxy/uid/loki/loki/api/v1/query_range?since=1h&limit=100&query=${encodeURIComponent(query)}`;
+  const url = `http://localhost:${port('GRAFANA_PORT', 3001)}/api/datasources/proxy/uid/loki/loki/api/v1/query_range?since=1h&limit=100&query=${encodeURIComponent(query)}`;
   const r = await fetch(url, { headers: { Authorization: `Basic ${btoa(`admin:${env.GRAFANA_PASSWORD}`)}` } });
   return (await r.json()).data.result.flatMap((s) => s.values.map((v) => JSON.parse(v[1])));
 };
