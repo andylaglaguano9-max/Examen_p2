@@ -37,6 +37,8 @@ La primera vez, PostgreSQL importa NetflixDB, lo que tarda alrededor de un minut
 | Grafana (usuario `admin`, clave `GRAFANA_PASSWORD`) | http://localhost:3001/d/streaming |
 | PostgreSQL (usuario `streaming`, base `netflixdb`) | localhost:5433 |
 
+Si un puerto ya está ocupado, cambie `WEB_PORT`, `GRAFANA_PORT` o `DB_PORT` en `.env` y use la nueva dirección en Auth0. Las pruebas automáticas requieren los puertos predeterminados.
+
 Para empezar de cero, borrando los datos: `docker compose down -v`.
 
 ## Pruebas automáticas
