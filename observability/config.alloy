@@ -1,0 +1,34 @@
+// Lee el archivo JSON que escribe la API y lo envía a Loki.
+local.file_match "api" {
+  path_targets = [{ __path__ = "/var/log/streaming/*.log" }]
+}
+
+loki.source.file "api" {
+  targets    = local.file_match.api.targets
+  forward_to = [loki.process.api.receiver]
+}
+
+loki.process "api" {
+  stage.json {
+    expressions = { timestamp = "", level = "", service = "", operation = "" }
+  }
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+  // Solo campos con pocos valores posibles son etiquetas. request_id queda en el
+  // contenido y se filtra con "| json" para no multiplicar los streams.
+  stage.labels {
+    values = { level = "", service = "", operation = "" }
+  }
+  stage.label_drop {
+    values = ["filename"]
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

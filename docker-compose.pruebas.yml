@@ -1,0 +1,18 @@
+# Sustituye Auth0 por un emisor OIDC local para ejecutar las pruebas automáticas.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.pruebas.yml up -d --build
+services:
+  oidc-local:
+    image: node:22-alpine
+    command: node /app/server.mjs
+    environment:
+      INTERNAL_URL: http://oidc-local:9000/
+    volumes: ["./tools/oidc-local:/app:ro"]
+    ports: ["127.0.0.1:9000:9000"]
+
+  api:
+    environment:
+      Auth0__Domain: http://localhost:9000
+      Auth0__ClientId: cliente-local
+      Auth0__Audience: https://streaming-api
+      Auth0__InternalMetadataAddress: http://oidc-local:9000/.well-known/openid-configuration
+    depends_on: [oidc-local]

@@ -1,0 +1,263 @@
+{
+  "fecha": "2026-12-17T16:15:06.940Z",
+  "superadas": 32,
+  "total": 32,
+  "casos": [
+    {
+      "id": "S1",
+      "area": "Seguridad",
+      "name": "Consulta con JWT válido de lector",
+      "expected": "200",
+      "actual": "200",
+      "ok": true
+    },
+    {
+      "id": "S2",
+      "area": "Seguridad",
+      "name": "Consulta sin token",
+      "expected": "401 TOKEN_MISSING",
+      "actual": "401 TOKEN_MISSING",
+      "ok": true
+    },
+    {
+      "id": "S3",
+      "area": "Seguridad",
+      "name": "JWT caducado",
+      "expected": "401 TOKEN_EXPIRED",
+      "actual": "401 TOKEN_EXPIRED",
+      "ok": true
+    },
+    {
+      "id": "S4",
+      "area": "Seguridad",
+      "name": "JWT firmado con otra clave",
+      "expected": "401 TOKEN_INVALID",
+      "actual": "401 TOKEN_INVALID",
+      "ok": true
+    },
+    {
+      "id": "S5",
+      "area": "Seguridad",
+      "name": "JWT con el contenido alterado",
+      "expected": "401 TOKEN_INVALID",
+      "actual": "401 TOKEN_INVALID",
+      "ok": true
+    },
+    {
+      "id": "S6",
+      "area": "Seguridad",
+      "name": "Lector intenta crear una película",
+      "expected": "403 INSUFFICIENT_PERMISSION",
+      "actual": "403 INSUFFICIENT_PERMISSION",
+      "ok": true
+    },
+    {
+      "id": "S7",
+      "area": "Seguridad",
+      "name": "Usuario sin rol consulta el catálogo",
+      "expected": "403",
+      "actual": "403",
+      "ok": true
+    },
+    {
+      "id": "P1",
+      "area": "CRUD películas",
+      "name": "Crear",
+      "expected": "201",
+      "actual": "201",
+      "ok": true
+    },
+    {
+      "id": "P2",
+      "area": "CRUD películas",
+      "name": "La fila creada está en PostgreSQL",
+      "expected": "Prueba 1797524100481 película",
+      "actual": "Prueba 1797524100481 película",
+      "ok": true
+    },
+    {
+      "id": "P3",
+      "area": "CRUD películas",
+      "name": "Consultar por título",
+      "expected": "1",
+      "actual": "1",
+      "ok": true
+    },
+    {
+      "id": "P4",
+      "area": "CRUD películas",
+      "name": "Modificar la duración a 120",
+      "expected": "200 / 120",
+      "actual": "200 / 120",
+      "ok": true
+    },
+    {
+      "id": "P5",
+      "area": "CRUD películas",
+      "name": "Eliminar y volver a consultar",
+      "expected": "204 / 404",
+      "actual": "204 / 404",
+      "ok": true
+    },
+    {
+      "id": "P6",
+      "area": "CRUD películas",
+      "name": "La fila eliminada se conserva marcada",
+      "expected": "t",
+      "actual": "t",
+      "ok": true
+    },
+    {
+      "id": "R1",
+      "area": "CRUD series",
+      "name": "Crear",
+      "expected": "201",
+      "actual": "201",
+      "ok": true
+    },
+    {
+      "id": "R2",
+      "area": "CRUD series",
+      "name": "Modificar el título original",
+      "expected": "200 / Original",
+      "actual": "200 / Original",
+      "ok": true
+    },
+    {
+      "id": "T1",
+      "area": "CRUD temporadas",
+      "name": "Crear asociada a la serie",
+      "expected": "201",
+      "actual": "201",
+      "ok": true
+    },
+    {
+      "id": "T2",
+      "area": "CRUD temporadas",
+      "name": "La serie muestra su temporada",
+      "expected": "1",
+      "actual": "1",
+      "ok": true
+    },
+    {
+      "id": "T3",
+      "area": "CRUD temporadas",
+      "name": "Modificar la duración a 320",
+      "expected": "200 / 320",
+      "actual": "200 / 320",
+      "ok": true
+    },
+    {
+      "id": "T4",
+      "area": "CRUD temporadas",
+      "name": "Eliminar",
+      "expected": "204",
+      "actual": "204",
+      "ok": true
+    },
+    {
+      "id": "T5",
+      "area": "CRUD temporadas",
+      "name": "Crear en una serie inexistente",
+      "expected": "404",
+      "actual": "404",
+      "ok": true
+    },
+    {
+      "id": "E1",
+      "area": "Errores",
+      "name": "Película sin título",
+      "expected": "400 VALIDATION_ERROR",
+      "actual": "400 VALIDATION_ERROR",
+      "ok": true
+    },
+    {
+      "id": "E2",
+      "area": "Errores",
+      "name": "Película inexistente",
+      "expected": "404 NOT_FOUND",
+      "actual": "404 NOT_FOUND",
+      "ok": true
+    },
+    {
+      "id": "E3",
+      "area": "Errores",
+      "name": "Serie con título repetido",
+      "expected": "409 CONFLICT",
+      "actual": "409 CONFLICT",
+      "ok": true
+    },
+    {
+      "id": "A1",
+      "area": "Transacciones",
+      "name": "COMMIT: serie con dos temporadas",
+      "expected": "201 / 1 serie, 2 temporadas, 3 auditorías",
+      "actual": "201 / 1 serie, 2 temporadas, 3 auditorías",
+      "ok": true
+    },
+    {
+      "id": "A2",
+      "area": "Transacciones",
+      "name": "ROLLBACK: la segunda temporada repite el número",
+      "expected": "409 / 0 serie, 0 temporadas, 0 auditorías",
+      "actual": "409 / 0 serie, 0 temporadas, 0 auditorías",
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "area": "Transacciones",
+      "name": "Eliminar la serie elimina también sus temporadas",
+      "expected": "204 / 0",
+      "actual": "204 / 0",
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "area": "Transacciones",
+      "name": "No quedan temporadas sin serie",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    },
+    {
+      "id": "E4",
+      "area": "Errores",
+      "name": "Base de datos detenida",
+      "expected": "500 INTERNAL_ERROR",
+      "actual": "500 INTERNAL_ERROR",
+      "ok": true
+    },
+    {
+      "id": "E5",
+      "area": "Errores",
+      "name": "La respuesta 500 no expone datos internos",
+      "expected": "sin datos internos",
+      "actual": "sin datos internos",
+      "ok": true
+    },
+    {
+      "id": "L1",
+      "area": "Observabilidad",
+      "name": "Loki localiza la transacción revertida por su identificador",
+      "expected": "ROLLBACK",
+      "actual": "ROLLBACK",
+      "ok": true
+    },
+    {
+      "id": "L2",
+      "area": "Observabilidad",
+      "name": "Loki guarda la excepción del error 500",
+      "expected": "true",
+      "actual": "true",
+      "ok": true
+    },
+    {
+      "id": "L3",
+      "area": "Observabilidad",
+      "name": "Los logs no contienen tokens ni contraseñas",
+      "expected": "0",
+      "actual": "0",
+      "ok": true
+    }
+  ]
+}

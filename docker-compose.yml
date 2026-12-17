@@ -1,0 +1,71 @@
+name: plataforma-streaming
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: netflixdb
+      POSTGRES_USER: streaming
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copie .env.example como .env}
+    volumes:
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - db-data:/var/lib/postgresql/data
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      # La consulta confirma que terminó el script de ampliación, no solo que el servidor responde.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U streaming -d netflixdb -c 'select 1 from content_audit limit 1'"]
+      interval: 5s
+      retries: 40
+
+  api:
+    build: ./backend
+    environment:
+      ConnectionStrings__NetflixDb: Host=db;Database=netflixdb;Username=streaming;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      Auth0__Domain: ${AUTH0_DOMAIN}
+      Auth0__ClientId: ${AUTH0_CLIENT_ID}
+      Auth0__Audience: ${AUTH0_AUDIENCE}
+    volumes: ["api-logs:/var/log/streaming"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:80"]
+    depends_on: [api]
+
+  loki:
+    image: grafana/loki:3.3.2
+    command: -config.file=/etc/loki/config.yml
+    volumes:
+      - ./observability/loki.yml:/etc/loki/config.yml:ro
+      - loki-data:/loki
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    command: run --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - api-logs:/var/log/streaming:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on: [loki]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Copie .env.example como .env}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:3001:3000"]
+    depends_on: [loki]
+
+volumes:
+  db-data:
+  api-logs:
+  loki-data:
+  alloy-data:
+  grafana-data:
