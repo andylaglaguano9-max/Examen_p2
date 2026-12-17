@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from './api';
+import { Art } from './art';
 
 export const number = (n: number) => n.toLocaleString('es-EC');
 export const millions = (n: number) => `${(n / 1e6).toLocaleString('es-EC', { maximumFractionDigits: 1 })} M`;
@@ -36,16 +37,40 @@ export function ErrorNote({ error }: { error: ApiError }) {
   );
 }
 
-// NetflixDB no incluye imágenes: cada póster se compone con el título y un color estable.
-const tones = ['#b9432f', '#2f6f73', '#8a6a1f', '#4a5a9c', '#7a3d63', '#3f6b3c', '#5c5048'];
-const toneOf = (title: string) => tones[[...title].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tones.length];
-
 export function Poster({ kind, id, title, note }: { kind: 'movie' | 'show'; id: number; title: string; note?: ReactNode }) {
   const size = title.length > 42 ? 'small' : title.length > 20 ? 'medium' : 'large';
   return (
     <Link className="poster" to={`/${kind === 'movie' ? 'peliculas' : 'series'}/${id}`}>
-      <span className={`art ${size}`} style={{ background: toneOf(title) }}><b>{title}</b></span>
+      <span className={`art ${size}`}><Art title={title} /><b>{title}</b></span>
       {note && <span className="note">{note}</span>}
     </Link>
+  );
+}
+
+/** Fila horizontal que también se recorre con botones, para quien usa ratón. */
+export function Shelf({ title, ranked, children }: { title: string; ranked?: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (el) setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  }, []);
+  useEffect(() => {
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [update]);
+  const move = (direction: number) => ref.current?.scrollBy({ left: direction * ref.current.clientWidth * 0.8, behavior: 'smooth' });
+  return (
+    <section className="shelf">
+      <header>
+        <h2>{title}</h2>
+        <div className="arrows">
+          <button aria-label={`Retroceder en ${title}`} disabled={edge.start} onClick={() => move(-1)}>‹</button>
+          <button aria-label={`Avanzar en ${title}`} disabled={edge.end} onClick={() => move(1)}>›</button>
+        </div>
+      </header>
+      <ul ref={ref} className={ranked ? 'row ranked' : 'row'} onScroll={update}>{children}</ul>
+    </section>
   );
 }

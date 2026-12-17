@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Art } from '../art';
 import type { Home, Movie, Page, PeriodViews, Ranked, Season, Show } from '../types';
-import { date, millions, number, Poster, runtime, Status, useApi, year } from '../ui';
+import { date, millions, number, Poster, runtime, Shelf, Status, useApi, year } from '../ui';
 
 export function HomePage() {
   const { data, error } = useApi<Home>('/home');
@@ -11,39 +12,34 @@ export function HomePage() {
     <>
       {lead && (
         <section className="hero">
-          <h1>{lead.title}</h1>
-          <p>Lo más visto de la semana del {date(data.weekStart)} al {date(data.weekEnd)}, con {millions(lead.views)} de
-            visualizaciones y {millions(lead.hours)} de horas.</p>
-          <Link className="button primary" to={`/${lead.kind === 'movie' ? 'peliculas' : 'series'}/${lead.id}`}>Ver detalles</Link>
+          <Art title={lead.title} className="backdrop" />
+          <div>
+            <h1>{lead.title}</h1>
+            <p>Lo más visto de la semana del {date(data.weekStart)} al {date(data.weekEnd)}, con {millions(lead.views)} de
+              visualizaciones y {millions(lead.hours)} de horas.</p>
+            <Link className="button primary" to={`/${lead.kind === 'movie' ? 'peliculas' : 'series'}/${lead.id}`}>Ver detalles</Link>
+            <Link className="button solid" to="/estadisticas">Ver estadísticas</Link>
+          </div>
         </section>
       )}
-      <RankedRow title="Las 10 películas más vistas de la semana" items={data.topMovies} />
-      <RankedRow title="Las 10 series más vistas de la semana" items={data.topShows} />
-      <section>
-        <h2>Películas más recientes</h2>
-        <div className="row">{data.recentMovies.map((m) =>
-          <Poster key={m.id} kind="movie" id={m.id} title={m.title} note={date(m.releaseDate)} />)}</div>
-      </section>
-      <section>
-        <h2>Series más recientes</h2>
-        <div className="row">{data.recentShows.map((s) =>
-          <Poster key={s.id} kind="show" id={s.id} title={s.title} note={date(s.releaseDate)} />)}</div>
-      </section>
+      <RankedShelf title="Las 10 películas más vistas de la semana" items={data.topMovies} />
+      <RankedShelf title="Las 10 series más vistas de la semana" items={data.topShows} />
+      <Shelf title="Películas más recientes">{data.recentMovies.map((m) =>
+        <li key={m.id}><Poster kind="movie" id={m.id} title={m.title} note={date(m.releaseDate)} /></li>)}</Shelf>
+      <Shelf title="Series más recientes">{data.recentShows.map((s) =>
+        <li key={s.id}><Poster kind="show" id={s.id} title={s.title} note={date(s.releaseDate)} /></li>)}</Shelf>
     </>
   );
 }
 
-function RankedRow({ title, items }: { title: string; items: Ranked[] }) {
+function RankedShelf({ title, items }: { title: string; items: Ranked[] }) {
   return (
-    <section>
-      <h2>{title}</h2>
-      <ol className="row ranked">{items.map((item, i) => (
-        <li key={`${item.id}-${item.subtitle}`}>
-          <span className="rank" aria-hidden="true">{i + 1}</span>
-          <Poster kind={item.kind} id={item.id} title={item.title} note={`${millions(item.views)} de vistas`} />
-        </li>
-      ))}</ol>
-    </section>
+    <Shelf title={title} ranked>{items.map((item, i) => (
+      <li key={`${item.id}-${item.subtitle}`}>
+        <span className="rank" aria-hidden="true">{i + 1}</span>
+        <Poster kind={item.kind} id={item.id} title={item.title} note={`${millions(item.views)} de vistas`} />
+      </li>))}
+    </Shelf>
   );
 }
 
@@ -113,6 +109,16 @@ export function SearchPage() {
   );
 }
 
+function DetailHead({ title, facts }: { title: string; facts: [string, string | null][] }) {
+  return (
+    <header className="detail">
+      <Art title={title} className="backdrop" />
+      <Art title={title} className="cover" />
+      <div><h1>{title}</h1><Facts facts={facts} /></div>
+    </header>
+  );
+}
+
 const Facts = ({ facts }: { facts: [string, string | null][] }) => (
   <dl className="facts">{facts.filter(([, value]) => value).map(([label, value]) =>
     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
@@ -126,8 +132,7 @@ export function MoviePage() {
   const { movie, views } = data;
   return (
     <>
-      <header className="page-head detail"><h1>{movie.title}</h1></header>
-      <Facts facts={[['Título original', movie.originalTitle], ['Duración', runtime(movie.runtime)],
+      <DetailHead title={movie.title} facts={[['Título original', movie.originalTitle], ['Duración', runtime(movie.runtime)],
         ['Estreno', date(movie.releaseDate)], ['Disponibilidad', availability(movie.availableGlobally)], ['Idioma', movie.locale]]} />
       <h2>Visualizaciones registradas</h2>
       {views.length === 0 ? <p>Esta película todavía no tiene estadísticas.</p> : (
@@ -148,8 +153,7 @@ export function ShowPage() {
   const { show, seasons } = data;
   return (
     <>
-      <header className="page-head detail"><h1>{show.title}</h1></header>
-      <Facts facts={[['Título original', show.originalTitle], ['Estreno', date(show.releaseDate)],
+      <DetailHead title={show.title} facts={[['Título original', show.originalTitle], ['Estreno', date(show.releaseDate)],
         ['Disponibilidad', availability(show.availableGlobally)], ['Idioma', show.locale],
         ['Horas vistas (informes semestrales)', data.totalHoursViewed ? number(data.totalHoursViewed) : null]]} />
       <h2>Temporadas ({seasons.length})</h2>

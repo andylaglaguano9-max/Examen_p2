@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-17T16:15:06.940Z",
+  "fecha": "2026-12-17T19:02:46.388Z",
   "superadas": 32,
   "total": 32,
   "casos": [
@@ -71,8 +71,8 @@
       "id": "P2",
       "area": "CRUD películas",
       "name": "La fila creada está en PostgreSQL",
-      "expected": "Prueba 1797524100481 película",
-      "actual": "Prueba 1797524100481 película",
+      "expected": "Prueba 1797534161807 película",
+      "actual": "Prueba 1797534161807 película",
       "ok": true
     },
     {
